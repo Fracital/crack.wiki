@@ -38,10 +38,10 @@ does; it changes how hard the source text is to read.
   and is a heavier, separate mechanism. estrogen is the string, name, asset, and
   markup layer.
 
-## The canary idea
+## The canary check
 
-The canary list is the test that the obfuscation actually removed the plaintext
-it was meant to. It is a list of literals that must not appear in the output
+The canary list checks that the obfuscation actually removed the plaintext it was
+meant to. It is a list of literals that must not appear in the output
 verbatim. After the rewrite, estrogen checks every processed file, including the
 vendored assets it does not re-obfuscate, and fails the run if any listed literal
 survives. A build that still contains a canary literal does not ship.

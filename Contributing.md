@@ -28,7 +28,7 @@ cargo test
 Rust unit tests live next to the passes. The parity harness and the decoder
 symmetry check run in CI; see below.
 
-## The approach: port, do not invent
+## Port, do not invent
 
 estrogen copies the behavior of the Node scripts the sites already ship. Those
 scripts are the specification. The canonical one is Fracital's
@@ -36,11 +36,11 @@ scripts are the specification. The canonical one is Fracital's
 `canary-list.json`, and `obfuscate-build.test.mjs`. Port their rules and check
 estrogen against their output on the same input; do not add rules they do not have.
 
-The core decision that shapes the code: estrogen edits the source text, it does not
-reprint the AST. It parses with OXC, walks to collect byte-range edits, and
-splices them into the original source string. A code generator over the whole
-file would change bytes estrogen must leave alone. The AST locates; the source
-string is what estrogen rewrites.
+One decision shapes the code: estrogen edits the source text, it does not reprint
+the AST. It parses with OXC, walks to collect byte-range edits, and splices them
+into the original source string. A code generator over the whole file would
+change bytes estrogen must leave alone. The AST locates the edits; estrogen
+rewrites the source string.
 
 ## Milestones and parity
 

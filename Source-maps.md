@@ -1,6 +1,5 @@
-A source map that traces obfuscated output back to its source is the one thing
-the obfuscation is meant to withhold. So the default protects it, and an edge
-rule backs the default up.
+A source map traces obfuscated output back to its source, so estrogen writes none
+by default, and an edge rule backs that up.
 
 ## Default: no map, comments stripped
 
@@ -49,5 +48,5 @@ reaches a published directory by accident is still never served.
 
 This rule lives in the edge config (the infra repo's edge role, and amph's
 OpenResty), not in estrogen. It is a required integration step and a config-parity
-item, not an afterthought. Setting up a site to use estrogen means confirming the
-edge 403 rule is in place as well.
+item. Setting up a site to use estrogen means confirming the edge 403 rule is in
+place as well.
