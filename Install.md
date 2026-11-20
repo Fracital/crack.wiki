@@ -37,6 +37,4 @@ wiring it into a build.
 
 ## Version
 
-estrogen is at `0.1.0`. The obfuscation engine is not implemented yet, so an
-installed `0.1.x` documents and reserves the surface; it does not yet rewrite a
-build. Check the installed version with `estrogen --version`.
+estrogen is at `0.1.0`. Check the installed version with `estrogen --version`.

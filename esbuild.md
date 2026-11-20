@@ -1,6 +1,3 @@
-The obfuscation engine is not implemented yet. This documents the stable plugin
-surface, not current behavior.
-
 `@sysce/estrogen/esbuild` is an esbuild plugin that runs estrogen after the build, over
 the output directory.
 

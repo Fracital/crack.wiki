@@ -1,6 +1,3 @@
-The obfuscation engine is not implemented yet. This page documents the stable
-command surface, not current behavior.
-
 ## Synopsis
 
 ```

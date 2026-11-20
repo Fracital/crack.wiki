@@ -1,6 +1,4 @@
-estrogen is a Cargo workspace with two crates and an npm launcher. The obfuscation
-engine is not implemented yet; the scaffold, the CLI shape, and the publish path
-come first.
+estrogen is a Cargo workspace with two crates and an npm launcher.
 
 ## Build from source
 

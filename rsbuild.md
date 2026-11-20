@@ -1,6 +1,3 @@
-The obfuscation engine is not implemented yet. This documents the stable plugin
-surface, not current behavior.
-
 `@sysce/estrogen/rsbuild` is an rsbuild plugin that runs estrogen after the build, over
 the resolved dist path.
 

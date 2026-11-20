@@ -8,6 +8,7 @@
 - [[Configuration]]
 - [[Vendoring]]
 - [[Watcher]]
+- [[Recipes]]
 
 ### Build integration
 

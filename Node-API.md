@@ -1,6 +1,3 @@
-The obfuscation engine is not implemented yet. This page documents the stable
-JavaScript surface, not current behavior.
-
 The package `@sysce/estrogen` has three entry points: the main module, an esbuild
 plugin, and an rsbuild plugin. All three run the native binary over a built
 directory.
@@ -64,8 +61,8 @@ the `sourcemap` behavior.
 
 ## Report
 
-`obfuscate()` resolves with a `Report`. The shape is part of the stable surface;
-the numbers depend on the engine, which is not built yet.
+`obfuscate()` resolves with a `Report`. The shape is stable; the numbers are the
+files obfuscated, vendored and skipped.
 
 ```ts
 interface Report {

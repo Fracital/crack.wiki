@@ -11,9 +11,6 @@ It is written in Rust on [OXC](https://oxc.rs) and published to npm as
 A decoder key ships in each file, and anyone with devtools can run the code. See
 [[Security and limits|Security-and-limits]].
 
-The obfuscation engine is not implemented yet. This wiki documents the stable
-public surface, not current behavior.
-
 ## Pages
 
 - [[Install]]: the npm package and the per-target binaries.

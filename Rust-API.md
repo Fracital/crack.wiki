@@ -1,7 +1,3 @@
-The obfuscation engine is not implemented yet. This page documents the intended
-public surface of `estrogen-core`, not current behavior. The method bodies do not
-exist yet, and the field set may grow as the passes land.
-
 The workspace has two crates. `estrogen-core` is the library (the passes, the edit
 core, the pool and decoder format). `estrogen-cli` is the `estrogen` binary (argument
 parsing and the file walk). Only `estrogen-core` is meant for embedding; to run
