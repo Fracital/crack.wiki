@@ -16,6 +16,7 @@
 - [[rsbuild]]
 - [[Vite]]
 - [[Rollup]]
+- [[Astro]]
 
 ### Reference
 

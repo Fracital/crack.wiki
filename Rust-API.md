@@ -1,7 +1,8 @@
 The workspace has two crates. `estrogen-core` is the library (the passes, the edit
-core, the pool and decoder format). `estrogen-cli` is the `estrogen` binary (argument
-parsing and the file walk). Only `estrogen-core` is meant for embedding; to run
-estrogen, use the CLI or the npm package.
+core, the vendor pipeline, and the pool and decoder format). `estrogen-cli` is the
+`estrogen` binary (argument parsing, the file walk, and the watcher). Only
+`estrogen-core` is published as a library; to run estrogen, use the CLI or the npm
+package. The surface below is for embedding `estrogen-core` directly.
 
 ## FORMAT_VERSION
 
@@ -9,25 +10,36 @@ estrogen, use the CLI or the npm package.
 pub const FORMAT_VERSION: u32;
 ```
 
-The version of the pool and decoder format estrogen emits. It appears in every
-`Report`. A consumer that decodes estrogen output checks it against the decoder it
-expects. Bump it when the pool layout or the emitted decoder changes so an older
-decoder cannot read it.
+The version of the pool and decoder format estrogen emits. A consumer that decodes
+estrogen output checks it against the decoder it expects. Bump it when the pool
+layout or the emitted decoder changes in a way that an older decoder cannot read.
 
 ## Options
 
 ```rust
-pub struct Options { /* ... */ }
+pub struct Options {
+    pub names: NameMap,
+    pub canaries: Vec<Canary>,
+    pub sourcemap_dir: Option<PathBuf>,
+    pub seed: Option<Vec<u8>>,
+    pub jobs: usize,
+    pub check: bool,
+    pub proxy: ProxyConfig,
+    pub vendor: Vec<VendorInput>,
+}
 
+impl Default for Options { /* ... */ }
 impl Options {
-    pub fn new() -> Self;
+    pub fn from_config(path: &Path) -> Result<Options, Error>;
 }
 ```
 
-How one pass is configured: the names to rename, the canary list, the source map
-directory, the seed, and the parallelism. The fields mirror the [[CLI]] flags
-and the [[Configuration]] file. The field names are not frozen; build an
-`Options` through its constructor and setters.
+How one run is configured: the names to rename, the canary list, the source map
+directory (off when `None`), a test seed, the parallelism, the `proxy` config
+(the token vocabulary, the app-shared names, the store tokens and allow-list),
+and the `vendor` inputs to copy in before obfuscating. The fields mirror the
+[[CLI]] flags and the [[Configuration]] file. Take `Options::default()` and set
+fields, or load a config with `Options::from_config`.
 
 ## Obfuscator
 
@@ -35,48 +47,74 @@ and the [[Configuration]] file. The field names are not frozen; build an
 pub struct Obfuscator { /* ... */ }
 
 impl Obfuscator {
-    pub fn new(options: Options) -> Self;
-    pub fn run(&self, dirs: &[std::path::PathBuf]) -> Result<Report, Error>;
+    pub fn new(options: Options) -> Result<Obfuscator, Error>;
+
+    pub fn obfuscate_dir(&self, dir: &Path) -> Result<Report, Error>;
+    pub fn obfuscate_dirs(&self, dirs: &[PathBuf]) -> Result<Report, Error>;
+    pub fn build(&self, dist: &Path) -> Result<Report, Error>;
 }
 ```
 
-The entry point. `run` processes the directories and returns a `Report` or an
-`Error`. It fails closed: on the first file it cannot fully process it writes no
-partial output and returns an `Error` naming the file and the reason. Files are
-independent and run in parallel up to the job count. The pass is not idempotent;
-run it once per build.
+The entry point. `Obfuscator::new` takes an `Options`. `obfuscate_dir` rewrites
+one built directory in place and returns a [Report](#report) or an
+[Error](#error); `obfuscate_dirs` does several. `build` first vendors the
+`Options::vendor` inputs into the dist, then obfuscates the rest. Every path
+fails closed: on the first file it cannot fully process, it writes no partial
+output for that file and returns an `Error` naming the file and the reason.
+
+Files are independent and processed in parallel up to the job count in
+`Options`. The pass is not idempotent; run it once per build.
 
 ## Report
 
 ```rust
-pub struct Report {
-    pub format_version: u32,
-    pub files_processed: usize,
-    pub files_skipped: usize,
-    pub duration: std::time::Duration,
-    pub check: bool,
+pub struct Report { /* ... */ }
+
+impl Report {
+    pub fn total(&self) -> usize;
+    pub fn obfuscated(&self) -> usize;
+    pub fn vendored(&self) -> usize;
+    pub fn unchanged(&self) -> usize;
+    pub fn skipped(&self) -> usize;
+    pub fn has_unprotected(&self) -> bool;
+    pub fn unprotected(&self) -> Vec<&FileReport>;
 }
 ```
 
-What a successful `run` returns. `format_version` equals `FORMAT_VERSION`.
-`files_skipped` counts files left untouched (a `.map`, an already-processed
-file, a vendored asset). `check` is true when the run wrote nothing.
+What a successful run returns: one `FileReport` per file seen, each with its
+path, kind, and a `FileStatus` of `Obfuscated`, `Vendored`, `Unchanged` or
+`Skipped`. The methods above total them; `skipped` covers a `.map`, an
+already-processed file, or a file with no pass. `has_unprotected` is true when an
+eligible file was left unchanged, which a `--check` run reports as a failure.
 
 ## Error
 
 ```rust
-pub enum Error { /* ... */ }
+pub enum Error {
+    Io { /* ... */ },
+    Config { /* ... */ },
+    Parse { /* ... */ },
+    Canary { /* ... */ },
+    OverlappingEdits { /* ... */ },
+    EditOutOfBounds { /* ... */ },
+    Engine(&'static str),
+    Wasm { /* ... */ },
+    Proxy { /* ... */ },
+}
 ```
 
-The failure type `run` returns, implementing `std::error::Error` and `Display`.
-Every variant names the file and the reason: a parse error, a store name outside
-the allow-list, a proxy name across a regex escape, a wasm literal in mixed
-base64 alphabets, a surviving canary literal, or I/O. The variant list is not
-frozen; match with a wildcard arm.
+The failure type the run methods return. Every variant carries enough to name
+the file and the reason: a parse error (`Parse`), a store name outside the
+allow-list (`Proxy`), a surviving canary literal (`Canary`), a wasm module it
+cannot map (`Wasm`), or an I/O error (`Io`). The CLI prints `Display` to stderr
+and exits nonzero. Match with a wildcard arm, since the engine may add a variant.
 
 ## How it rewrites
 
 `estrogen-core` parses with OXC, locates edits in the AST, and splices byte ranges
 into the original source string. It does not reprint the AST through a code
-generator, so every byte it does not touch stays as the bundler emitted it. See
-[[Contributing]] for the build and the parity harness.
+generator, so every byte it does not touch stays as the bundler emitted it.
+ChaCha20 is implemented in-crate so the Rust encryptor and the emitted JS decoder
+run the same block function; that decoder and the pool layout are the format
+contract `FORMAT_VERSION` tracks. See [[Contributing]] for the build and the
+parity harness.

@@ -89,6 +89,20 @@ await build({
 
 See [[esbuild]].
 
+## Astro
+
+```js
+import estrogen from '@sysce/estrogen/astro';
+import { defineConfig } from 'astro/config';
+
+export default defineConfig({
+	integrations: [estrogen({ config: 'estrogen.toml' })],
+});
+```
+
+Runs on `astro:build:done`, over the final static output directory (the client
+output directory for an SSR build). See [[Astro]].
+
 ## Watch while you develop
 
 Run the bundler's own watch build and estrogen's watcher beside it, so each
