@@ -6,6 +6,7 @@
 - [[Node API|Node-API]]
 - [[Rust API|Rust-API]]
 - [[Configuration]]
+- [[Vendoring]]
 
 ### Build integration
 
