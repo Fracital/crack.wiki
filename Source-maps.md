@@ -28,11 +28,18 @@ or in the Node options:
 await obfuscate({ dirs: ['dist'], sourcemap: '.estrogen-maps' });
 ```
 
-estrogen writes the maps into that directory, which must be outside the served
-tree. **That directory stays private.** Do not publish it, and do not point it
-at `dist` or any path the site serves. estrogen holds the same byte-range edit
-information a source map needs, so it can emit a V3 map from the edits it already
-made.
+estrogen writes one V3 map per processed file into that directory, at the file's
+path under it, so `dist/app.js` becomes `<dir>/app.js.map`. The directory must be
+outside the served tree. **That directory stays private.** Do not publish it, and
+do not point it at `dist` or any path the site serves.
+
+The served build does not change. estrogen writes the chunk with no map beside it
+and adds no `sourceMappingURL` comment pointing at the private map, so nothing in
+the served output reveals that a map exists. The map is built from the byte-range
+edits estrogen made, with the original chunk embedded in `sourcesContent`, so it
+is self-contained. It traces the obfuscated output back to the chunk estrogen
+read; it does not chain through an incoming bundler map, so it points at
+estrogen's input, not the pre-bundle source.
 
 ## Edge backstop: 403 for maps
 
