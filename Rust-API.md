@@ -1,11 +1,11 @@
 The obfuscation engine is not implemented yet. This page documents the intended
-public surface of `crack-core`, not current behavior. The method bodies do not
+public surface of `estrogen-core`, not current behavior. The method bodies do not
 exist yet, and the field set may grow as the passes land.
 
-The workspace has two crates. `crack-core` is the library (the passes, the edit
-core, the pool and decoder format). `crack-cli` is the `crack` binary (argument
-parsing and the file walk). Only `crack-core` is meant for embedding; to run
-crack, use the CLI or the npm package.
+The workspace has two crates. `estrogen-core` is the library (the passes, the edit
+core, the pool and decoder format). `estrogen-cli` is the `estrogen` binary (argument
+parsing and the file walk). Only `estrogen-core` is meant for embedding; to run
+estrogen, use the CLI or the npm package.
 
 ## FORMAT_VERSION
 
@@ -13,8 +13,8 @@ crack, use the CLI or the npm package.
 pub const FORMAT_VERSION: u32;
 ```
 
-The version of the pool and decoder format crack emits. It appears in every
-`Report`. A consumer that decodes crack output checks it against the decoder it
+The version of the pool and decoder format estrogen emits. It appears in every
+`Report`. A consumer that decodes estrogen output checks it against the decoder it
 expects. Bump it when the pool layout or the emitted decoder changes so an older
 decoder cannot read it.
 
@@ -80,7 +80,7 @@ frozen; match with a wildcard arm.
 
 ## How it rewrites
 
-`crack-core` parses with OXC, locates edits in the AST, and splices byte ranges
+`estrogen-core` parses with OXC, locates edits in the AST, and splices byte ranges
 into the original source string. It does not reprint the AST through a code
 generator, so every byte it does not touch stays as the bundler emitted it. See
 [[Contributing]] for the build and the parity harness.

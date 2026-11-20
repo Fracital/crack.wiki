@@ -4,16 +4,16 @@ command surface, not current behavior.
 ## Synopsis
 
 ```
-crack [options] <dir>...
+estrogen [options] <dir>...
 ```
 
-crack takes one or more already-built directories and rewrites the JS, HTML and
+estrogen takes one or more already-built directories and rewrites the JS, HTML and
 SVG in each, in place. It does not run a bundler. Give it the directory your
 build wrote, such as `dist`.
 
 ```sh
-crack dist
-crack dist public/app
+estrogen dist
+estrogen dist public/app
 ```
 
 ## Options
@@ -21,7 +21,7 @@ crack dist public/app
 - `-c`, `--config <file>`: path to a TOML config file (names, canary, options).
   A command-line flag overrides the same setting in the file. See
   [[Configuration]].
-- `--canary <file>`: path to the canary list (JSON). crack checks every
+- `--canary <file>`: path to the canary list (JSON). estrogen checks every
   processed file against it and fails if any listed literal survives verbatim.
 - `--names <file>`: path to the name map (proxy and store names to rename, and
   the store-name allow-list).
@@ -42,25 +42,25 @@ crack dist public/app
 
 - `0`: every directory was processed and every processed file passed the canary
   check.
-- nonzero: something failed. crack prints the file and the reason to stderr.
+- nonzero: something failed. estrogen prints the file and the reason to stderr.
 
 The exact nonzero values are not settled. Treat any nonzero exit as failure; do
 not branch on a specific number.
 
 ## Fail closed
 
-crack fails closed. If any file cannot be fully processed, the run fails: crack
+estrogen fails closed. If any file cannot be fully processed, the run fails: estrogen
 writes no partial output for that file, names the file and the reason on stderr,
 and exits nonzero. A build that cannot be fully protected fails the build. It
 never ships half done.
 
-This matches the Node scripts crack replaces, which throw on a parse error, a
+This matches the Node scripts estrogen replaces, which throw on a parse error, a
 store name not in the allow-list, a proxy name that falls across a regex escape,
 or a wasm literal in mixed base64 alphabets.
 
 ## What it touches
 
-crack rewrites app chunks, inline scripts, HTML shells, and SVG cloaks. It never
+estrogen rewrites app chunks, inline scripts, HTML shells, and SVG cloaks. It never
 rewrites a `.map` file, and never a file it has already processed. Vendored
 transport assets are not re-obfuscated but are still canary-checked. Input is
 UTF-8; a byte-order mark is kept, and non-ASCII inside a literal round-trips

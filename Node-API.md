@@ -1,14 +1,14 @@
 The obfuscation engine is not implemented yet. This page documents the stable
 JavaScript surface, not current behavior.
 
-The package `@sysce/crack` has three entry points: the main module, an esbuild
+The package `@sysce/estrogen` has three entry points: the main module, an esbuild
 plugin, and an rsbuild plugin. All three run the native binary over a built
 directory.
 
 ## obfuscate
 
 ```js
-import { obfuscate } from '@sysce/crack';
+import { obfuscate } from '@sysce/estrogen';
 
 const report = await obfuscate({ dirs: ['dist'] });
 ```
@@ -21,23 +21,23 @@ the error names the file and the reason.
 ## esbuild plugin
 
 ```js
-import crack from '@sysce/crack/esbuild';
+import estrogen from '@sysce/estrogen/esbuild';
 
-// plugins: [crack()]
+// plugins: [estrogen()]
 ```
 
-The default export is `crack(options?): esbuild.Plugin`. It runs after the build
+The default export is `estrogen(options?): esbuild.Plugin`. It runs after the build
 over the output directory. See [[esbuild]].
 
 ## rsbuild plugin
 
 ```js
-import { pluginCrack } from '@sysce/crack/rsbuild';
+import { pluginEstrogen } from '@sysce/estrogen/rsbuild';
 
-// plugins: [pluginCrack()]
+// plugins: [pluginEstrogen()]
 ```
 
-`pluginCrack(options?): RsbuildPlugin` runs after the build over the dist path.
+`pluginEstrogen(options?): RsbuildPlugin` runs after the build over the dist path.
 See [[rsbuild]].
 
 ## Options
@@ -78,10 +78,10 @@ interface Report {
 }
 ```
 
-`filesSkipped` counts files crack left untouched (a `.map`, an already-processed
+`filesSkipped` counts files estrogen left untouched (a `.map`, an already-processed
 file, a vendored transport asset). `check` is true when the run wrote nothing. A
 failing file rejects the promise with an `Error` that names the file and the
-reason; crack does not resolve with a partial report.
+reason; estrogen does not resolve with a partial report.
 
 The package ships type declarations for all three entry points. `Options` and
-`Report` are exported from `@sysce/crack`.
+`Report` are exported from `@sysce/estrogen`.
