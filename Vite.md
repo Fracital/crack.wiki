@@ -1,57 +1,57 @@
-The obfuscation engine is not implemented yet. This documents the stable
-integration, not current behavior.
-
-There is no estrogen plugin for Vite. Run estrogen over the output directory after
-`vite build`, either from a Node script or as a CLI step. Both run estrogen once,
-after the full build, over the finished `dist`.
-
-## Node script
+`@sysce/estrogen/vite` is a Vite plugin that runs estrogen after the build, over
+the output directory.
 
 ```js
-// scripts/protect.mjs
-import { obfuscate } from '@sysce/estrogen';
-import { build } from 'vite';
+import { defineConfig } from 'vite';
+import { pluginEstrogen } from '@sysce/estrogen/vite';
 
-await build(); // writes dist/
-await obfuscate({ dirs: ['dist'] }); // rewrites dist/ in place
+export default defineConfig({
+	plugins: [pluginEstrogen()],
+});
 ```
 
-```sh
-node scripts/protect.mjs
-```
+The named export is `pluginEstrogen(options?): Plugin` (also the default export).
+It sets `apply: 'build'` and `enforce: 'post'`, so it stays out of `vite serve`
+and runs after every other plugin. It reads `build.outDir` from the resolved
+config and runs estrogen in `closeBundle`, after the bundle is on disk. If any
+file fails, the build fails: estrogen fails closed and writes no partial output
+for a failing file.
 
-Pass per-site data files through the options:
+## Options
+
+Pass the [[Node API|Node-API]] options object to override what the plugin infers.
+It infers `dirs` from `build.outDir`, so you usually set only the per-site data
+files:
 
 ```js
-await obfuscate({ dirs: ['dist'], config: 'estrogen.toml' });
+plugins: [pluginEstrogen({ config: 'estrogen.toml' })];
 ```
 
-See [[Node API|Node-API]] for the options and the `Report`.
-
-## CLI step
-
-Keep `vite build` as its own step and run the binary after it:
-
-```json
-{
-	"scripts": {
-		"build": "vite build && estrogen -c estrogen.toml dist"
-	}
-}
+```js
+plugins: [
+	pluginEstrogen({ names: 'estrogen.names.json', canary: 'canary-list.json' }),
+];
 ```
 
-See [[CLI]] for the flags and [[Configuration]] for the config file.
+See [[Configuration]] for the config file.
+
+## Dev server
+
+The plugin is build-only, so `vite serve` and HMR are untouched: estrogen runs on
+`vite build`, not in the dev server. A watcher integration that re-runs the
+vendor and obfuscate step on change, through the Vite dev server, is tracked
+separately and is not part of this plugin.
 
 ## Run once
 
-estrogen is not idempotent, so run it after the full build, not inside a Vite
-plugin hook that could fire on each rebuild. In a watch or dev flow, keep estrogen
-to the production build step.
+estrogen is not idempotent. The plugin runs once per build, in `closeBundle`. Do
+not add it twice, and confirm each build writes a fresh output directory rather
+than reprocessing one estrogen already rewrote.
 
 ## Source maps
 
-If Vite emits source maps, they point at pre-obfuscation source. estrogen writes no
-map by default and strips `sourceMappingURL` comments from the chunks it
-processes, keeping those bundler maps out of the served output. For a private
-debug map, pass `sourcemap` (Node) or `--sourcemap` (CLI) to write it outside the
+By default estrogen writes no map and strips `sourceMappingURL` comments from the
+chunks it processes. If Vite is set to emit maps, those bundler maps point at
+pre-obfuscation source and estrogen keeps them out of the served output. For a
+private debug map, pass `sourcemap` in the plugin options to write it outside the
 build. See [[Source maps|Source-maps]].

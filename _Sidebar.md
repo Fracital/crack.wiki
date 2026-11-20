@@ -12,6 +12,7 @@
 - [[esbuild]]
 - [[rsbuild]]
 - [[Vite]]
+- [[Rollup]]
 
 ### Reference
 
