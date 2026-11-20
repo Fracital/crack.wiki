@@ -7,6 +7,7 @@
 - [[Rust API|Rust-API]]
 - [[Configuration]]
 - [[Vendoring]]
+- [[Watcher]]
 
 ### Build integration
 
